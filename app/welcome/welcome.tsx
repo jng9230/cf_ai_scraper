@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/menubar"
 
 import { Input } from "@/components/ui/input"
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 
 type Message = {
     message: string,
@@ -28,32 +28,53 @@ export function Welcome() {
         {message:"test for user ", sender: "User"}
     ]);
 
-    const [curr_msg, SetCurrMsg] = useState("")
+    const [currMsg, SetCurrMsg] = useState("")
     const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
         if (event.key === 'Enter') {
           SetMsgs([...msgs, {
-            message: curr_msg, 
+              message: currMsg, 
             sender: "User"
           }]);
           SetCurrMsg("");
         }
       };
 
+    const scrollableRef = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        if (scrollableRef.current){
+            scrollableRef.current.scrollTop = scrollableRef.current.scrollHeight;
+        }
+    }, [currMsg])
+
     return (
     <div className="w-screen h-screen bg-gray-300 py-10">
         <div className="w-1/2 flex flex-col p-2 justify-between items-center mx-auto border-2 border-black rounded-md h-full bg-white">
-            <div className="flex space-y-2 flex-col w-full">
+            <div className="flex space-y-2 flex-col w-full overflow-auto" ref={scrollableRef}>
                 {
                     msgs?.map(msg => {
-                        const border_color = msg.sender === "User" ? "blue-200" : "gray-200";
-                        return <div className={`w-full border-${border_color} rounded-md border-2 p-2`}>
-                            {msg.message}
-                        </div>
+                        const isUser = msg.sender === "User";
+                        const border_color = isUser ? "border-blue-200" : "border-gray-200";
+                    
+                        const spacerLeftStyle = isUser ? "w-10" : "";
+                        const spacerRightStyle = !isUser ? "w-10" : "";
+                        return <>
+                            <div className="flex">
+                                <div className={spacerLeftStyle}></div>
+                                <div className={`w-full ${border_color} rounded-md border-2 p-2 text-xs`}>
+                                    {msg.message}
+                                </div>
+                                <div className={spacerRightStyle}></div>
+                            </div>
+                        </>
                     })
                 }
             </div>
-
-            <Input onKeyDown={handleKeyDown}  onChange={(e) => SetCurrMsg(e.target.value)}/>
+            
+            <Input onKeyDown={handleKeyDown} 
+                onChange={(e) => SetCurrMsg(e.target.value)} 
+                value={currMsg}
+                className="mt-2"
+            />
         </div>
 
     </div>
