@@ -78,8 +78,9 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         try {
             const scrapePlan: ScrapeInstructions = JSON.parse(llamaOutput);
 
+            // do sth if valid response
             if (scrapePlan.action === "scrape_page" && scrapePlan.url && scrapePlan.targets) {
-                // Here's where you use the Service Binding!
+                // service binding!!
                 const scraperRequest = new Request('http://worker/scrape', { // 'http://worker' is the convention
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -100,9 +101,13 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
                 } else {
                     finalResponseToUser = `Scraping failed: ${scraperResult.message || 'Unknown error'}`;
                 }
+
+            // err otherwise
             } else {
                 finalResponseToUser = `AI response malformed or not a scrape plan: ${llamaOutput}`;
             }
+
+        // err
         } catch (jsonParseError) {
             finalResponseToUser = llamaOutput; // Llama gave a conversational response
         }
